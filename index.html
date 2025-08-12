@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B站视频解析下载</title>
+    <style>
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #FB7299;
+            text-align: center;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        button {
+            background: #00a1d6;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            margin: 10px 0;
+        }
+        button:hover {
+            background: #0090c5;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+        }
+        .error {
+            background: #ffeeee;
+            color: #ff4d4f;
+        }
+        .success {
+            background: #f6ffed;
+            color: #52c41a;
+        }
+        .video-info {
+            margin-top: 20px;
+        }
+        .download-options {
+            margin-top: 15px;
+        }
+        .option {
+            display: inline-block;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>B站视频解析助手</h1>
+        <input type="text" id="videoUrl" placeholder="请输入Bilibili视频链接，例如：https://www.bilibili.com/video/BV1xx411c7mu">
+        <button id="parseBtn">解析视频</button>
+        <div id="result"></div>
+        <div id="videoInfo" class="video-info"></div>
+    </div>
+
+    <script>
+        document.getElementById('parseBtn').addEventListener('click', function() {
+            const url = document.getElementById('videoUrl').value.trim();
+            const resultDiv = document.getElementById('result');
+            const videoInfoDiv = document.getElementById('videoInfo');
+            
+            // 清空之前的结果
+            resultDiv.innerHTML = '';
+            resultDiv.className = '';
+            videoInfoDiv.innerHTML = '';
+            
+            if (!url) {
+                showError('请输入视频链接');
+                return;
+            }
+            
+            const bvid = extractBvid(url);
+            if (!bvid) {
+                showError('无效的B站视频链接');
+                return;
+            }
+            
+            // 模拟解析过程
+            setTimeout(() => {
+                try {
+                    // 这里是模拟数据，实际应用中需要调用解析服务
+                    const videoData = {
+                        title: "示例视频标题",
+                        bvid: bvid,
+                        cover: "https://i0.hdslb.com/bfs/archive/sample.jpg",
+                        author: "UP主名称",
+                        qualities: [
+                            { id: "80", name: "1080P" },
+                            { id: "64", name: "720P" },
+                            { id: "32", name: "480P" }
+                        ]
+                    };
+                    
+                    showVideoInfo(videoData);
+                    showSuccess("解析成功！请选择下载清晰度");
+                } catch (e) {
+                    showError("解析失败: " + e.message);
+                }
+            }, 800);
+        });
+        
+        function extractBvid(url) {
+            const match = url.match(/BV[0-9A-Za-z]{10}/);
+            return match ? match[0] : null;
+        }
+        
+        function showError(message) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = message;
+            resultDiv.className = 'error';
+        }
+        
+        function showSuccess(message) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = message;
+            resultDiv.className = 'success';
+        }
+        
+        function showVideoInfo(data) {
+            const videoInfoDiv = document.getElementById('videoInfo');
+            
+            let html = `
+                <h3>${data.title}</h3>
+                <img src="${data.cover}" style="max-width: 300px; border-radius: 4px;">
+                <p>UP主: ${data.author}</p>
+                <div class="download-options">
+                    <h4>下载选项：</h4>
+            `;
+            
+            data.qualities.forEach(quality => {
+                html += `
+                    <div class="option">
+                        <button onclick="guideDownload('${data.bvid}', '${quality.id}')">
+                            ${quality.name}下载
+                        </button>
+                    </div>
+                `;
+            });
+            
+            html += `</div>`;
+            videoInfoDiv.innerHTML = html;
+        }
+        
+        function guideDownload(bvid, quality) {
+            alert(`由于浏览器限制，无法直接下载。\n\n请使用以下方法下载：\n1. 复制BV号: ${bvid}\n2. 前往B站官方客户端或第三方下载工具\n3. 粘贴BV号并选择${quality}清晰度下载`);
+            
+            // 或者跳转到第三方解析网站
+            // window.open(`https://www.example.com/download?bvid=${bvid}&quality=${quality}`);
+        }
+    </script>
+</body>
+</html>
